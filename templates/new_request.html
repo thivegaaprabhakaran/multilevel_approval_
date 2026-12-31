@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}New Request · ApproveFlow{% endblock %}
+{% block content %}
+<div class="page-heading"><div><p class="eyebrow">Employee workspace</p><h1>Create approval request</h1><p class="muted">Submit a request for review through the approval workflow.</p></div></div>
+<section class="panel form-panel">
+<form method="post">
+  <label>Request title</label><input name="title" placeholder="e.g. Laptop purchase request" required>
+  <label>Category</label>
+  <select name="category" required><option value="">Select category</option><option>IT Equipment</option><option>Travel</option><option>Leave</option><option>Purchase</option><option>Finance</option><option>Other</option></select>
+  <label>Description</label><textarea name="description" rows="5" placeholder="Explain why this request is needed..." required></textarea>
+  <label>Approval deadline</label><input type="date" name="deadline" min="{{ today }}" required>
+  <div class="form-actions"><a class="btn secondary" href="{{ url_for('dashboard') }}">Cancel</a><button class="btn primary" type="submit">Submit request</button></div>
+</form>
+<div class="workflow-note"><strong>Approval route</strong><span>1. Manager review</span><span>2. Admin / Department Head final review</span></div>
+</section>
+{% endblock %}

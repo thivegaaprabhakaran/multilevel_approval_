@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · ApproveFlow{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">{{ logged_user.role }} workspace</p><h1>Dashboard</h1><p class="muted">Monitor requests, approvals and workflow progress.</p></div>
+  {% if logged_user.role == 'Employee' %}<a class="btn primary" href="{{ url_for('new_request') }}">+ Create request</a>{% endif %}
+</div>
+<section class="stats">
+  <div class="stat-card"><span>Total requests</span><strong>{{ stats.total }}</strong></div>
+  <div class="stat-card"><span>Pending</span><strong>{{ stats.pending }}</strong></div>
+  <div class="stat-card"><span>Approved</span><strong>{{ stats.approved }}</strong></div>
+  <div class="stat-card warning-card"><span>Escalated</span><strong>{{ stats.escalated }}</strong></div>
+</section>
+<section class="panel">
+  <div class="panel-heading"><div><h2>{% if logged_user.role == 'Employee' %}My requests{% elif logged_user.role == 'Manager' %}Requests awaiting review{% else %}All approval requests{% endif %}</h2><p class="muted">Select a request to view its timeline and history.</p></div></div>
+  {% if requests_list %}
+  <div class="table-wrap"><table>
+    <thead><tr><th>Request</th><th>Submitted by</th><th>Deadline</th><th>Level</th><th>Status</th><th></th></tr></thead>
+    <tbody>{% for r in requests_list %}
+      <tr>
+        <td><strong>{{ r.title }}</strong><small>{{ r.category }}</small></td>
+        <td>{{ r.creator }}</td><td>{{ r.deadline }}</td>
+        <td>Level {{ r.current_level }}</td>
+        <td><span class="status {{ r.status|lower }}">{{ r.status }}</span>{% if r.escalated %}<span class="status escalated">Escalated</span>{% endif %}</td>
+        <td><a class="table-link" href="{{ url_for('request_detail', request_id=r.id) }}">View →</a></td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<div class="empty"><div class="empty-icon">▤</div><h3>No requests yet</h3><p class="muted">Requests will appear here when they are submitted.</p></div>{% endif %}
+</section>
+{% endblock %}

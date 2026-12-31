@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Request #{{ item.id }} · ApproveFlow{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">Request #{{ item.id }} · {{ item.category }}</p><h1>{{ item.title }}</h1><p class="muted">Submitted by {{ item.creator }} on {{ item.created_at }}</p></div>
+  <a class="btn secondary" href="{{ url_for('dashboard') }}">← Dashboard</a>
+</div>
+<div class="detail-grid">
+  <section class="panel">
+    <div class="panel-heading"><h2>Request information</h2><div><span class="status {{ item.status|lower }}">{{ item.status }}</span>{% if item.escalated %} <span class="status escalated">Escalated</span>{% endif %}</div></div>
+    <p class="description">{{ item.description }}</p>
+    <div class="info-row"><span>Deadline</span><strong>{{ item.deadline }}</strong></div>
+    <div class="info-row"><span>Current approval level</span><strong>Level {{ item.current_level }} of 2</strong></div>
+    {% if item.escalated %}<div class="alert danger">Deadline exceeded. This request has been escalated for administrator attention.</div>{% endif %}
+    {% if can_act %}
+    <div class="action-box">
+      <h3>Approver action</h3>
+      <form method="post" action="{{ url_for('take_action', request_id=item.id) }}">
+        <label>Comment (optional for approval; recommended for rejection or clarification)</label>
+        <textarea name="comment" rows="3" placeholder="Add your comments..."></textarea>
+        <div class="action-buttons">
+          <button class="btn success" name="action" value="Approve">Approve</button>
+          <button class="btn danger-btn" name="action" value="Reject" onclick="return confirm('Are you sure you want to reject this request?')">Reject</button>
+          <button class="btn secondary" name="action" value="Clarification">Request clarification</button>
+        </div>
+      </form>
+    </div>
+    {% endif %}
+    {% if logged_user.role == 'Employee' and item.created_by == logged_user.id and item.status == 'Clarification' %}
+    <div class="action-box">
+      <h3>Respond to clarification</h3>
+      <form method="post" action="{{ url_for('resubmit', request_id=item.id) }}">
+        <label>Updated request details</label><textarea name="description" rows="4" required>{{ item.description }}</textarea>
+        <button class="btn primary" type="submit">Resubmit for approval</button>
+      </form>
+    </div>
+    {% endif %}
+  </section>
+  <section class="panel">
+    <div class="panel-heading"><h2>Approval timeline</h2></div>
+    <div class="timeline">
+      {% for s in steps %}
+      <div class="timeline-item">
+        <div class="timeline-dot {% if s.status == 'Approved' %}done{% elif s.status == 'Rejected' %}rejected{% elif s.status == 'Clarification' %}waiting{% endif %}"></div>
+        <div><strong>Level {{ s.level }} · {{ s.approver_role }}</strong><span class="status {{ s.status|lower }}">{{ s.status }}</span>
+        {% if s.comment %}<p class="muted">{{ s.comment }}</p>{% endif %}
+        {% if s.acted_at %}<small>{{ s.acted_at }}</small>{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+<section class="panel history-panel">
+  <div class="panel-heading"><h2>Audit history</h2><p class="muted">A chronological record of actions taken on this request.</p></div>
+  {% if logs %}
+  <div class="history-list">{% for log in logs %}
+    <div class="history-item"><div><strong>{{ log.action }}</strong><p>{{ log.details }}</p><small>{{ log.actor }} · {{ log.role }}</small></div><time>{{ log.created_at }}</time></div>
+  {% endfor %}</div>
+  {% else %}<p class="muted">No history available.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel empty"><div class="empty-icon">!</div><h1>{{ heading }}</h1><p class="muted">{{ message }}</p><a class="btn primary" href="{{ url_for('dashboard') if logged_user else url_for('login') }}">Return</a></section>
+{% endblock %}
